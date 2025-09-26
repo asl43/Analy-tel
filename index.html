@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Link Analyzer Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0088cc, #229ED9);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .analyzer-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .url-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: #0088cc;
+        }
+
+        .analyze-btn {
+            background: linear-gradient(135deg, #0088cc, #229ED9);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .options-panel {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #dee2e6;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .option-item input[type="checkbox"] {
+            transform: scale(1.2);
+        }
+
+        .results-container {
+            margin-top: 20px;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-left: 4px solid #0088cc;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-private { background: #ff6b6b; color: white; }
+        .status-public { background: #51cf66; color: white; }
+        .status-invalid { background: #868e96; color: white; }
+        .status-unknown { background: #ffd43b; color: #333; }
+
+        .info-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .info-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .info-tab.active {
+            border-bottom-color: #0088cc;
+            color: #0088cc;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            color: #333;
+            word-break: break-all;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #51cf66, #ffd43b, #ff6b6b);
+            transition: width 0.3s;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .danger-box {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .warning-title, .danger-title, .success-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .warning-title { color: #856404; }
+        .danger-title { color: #721c24; }
+        .success-title { color: #155724; }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #0088cc;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 1px solid #e9ecef;
+        }
+
+        .risk-meter {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 10px 0;
+        }
+
+        .risk-meter-bar {
+            flex: 1;
+            height: 20px;
+            background: linear-gradient(90deg, #51cf66 0%, #ffd43b 50%, #ff6b6b 100%);
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .risk-indicator {
+            position: absolute;
+            top: -5px;
+            width: 4px;
+            height: 30px;
+            background: #333;
+            border-radius: 2px;
+            transition: left 0.3s;
+        }
+
+        .ml-insights {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .ml-insight-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+
+        .confidence-score {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.8em;
+        }
+
+        .history-section {
+            margin-top: 40px;
+            border-top: 2px solid #e9ecef;
+            padding-top: 30px;
+        }
+
+        .history-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .history-item {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-url {
+            flex: 1;
+            margin-right: 15px;
+        }
+
+        .history-meta {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .btn {
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-info { background: #17a2b8; color: white; }
+
+        .export-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .api-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            font-size: 0.9em;
+            z-index: 1000;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .status-online { background: #51cf66; }
+        .status-offline { background: #ff6b6b; }
+        .status-limited { background: #ffd43b; }
+
+        @media (max-width: 768px) {
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .history-item {
+                flex-direction: column;
+                gap: 10px;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="api-status" id="apiStatus">
+        <span class="status-dot status-online"></span>
+        APIs Online
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Telegram Link Analyzer Pro</h1>
+            <p>Sistema Avançado de Análise com IA e APIs Integradas</p>
+        </div>
+
+        <div class="main-content">
+            <div class="analyzer-section">
+                <div class="options-panel">
+                    <h4>⚙️ Opções de Análise</h4>
+                    <div class="options-grid">
+                        <div class="option-item">
+                            <input type="checkbox" id="deepAnalysis" checked>
+                            <label>Análise Profunda</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="checkbox" id="securityCheck" checked>
+                            <label>Verificação de Segurança</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="checkbox" id="mlAnalysis" checked>
+                            <label>Análise com IA</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="checkbox" id="memberCount" checked>
+                            <label>Contagem de Membros</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="checkbox" id="historicalData">
+                            <label>Dados Históricos</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="checkbox" id="crossReference">
+                            <label>Referência Cruzada</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" 
+                           class="url-input" 
+                           id="urlInput" 
+                           placeholder="Cole aqui o link do Telegram (ex: https://t.me/+ABC123 ou @username)"
+                           value="">
+                    <button class="analyze-btn" id="analyzeBtn" onclick="analyzeLink()">
+                        🔍 Analisar
+                    </button>
+                </div>
+                
+                <div class="results-container" id="resultsContainer"></div>
+            </div>
+
+            <div class="history-section">
+                <h3>📋 Histórico de Análises Avançadas</h3>
+                <div class="history-controls">
+                    <button class="btn btn-danger" onclick="clearHistory()">🗑️ Limpar Histórico</button>
+                    <button class="btn btn-success" onclick="exportHistory()">📤 Exportar Dados</button>
+                    <button class="btn btn-info" onclick="generateReport()">📊 Gerar Relatório</button>
+                </div>
+                <div id="historyContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let analysisHistory = JSON.parse(localStorage.getItem('telegramAnalysisHistory') || '[]');
+        let apiStatusCheck = null;
+
+        // Simulação de APIs e serviços
+        const SIMULATED_APIS = {
+            telegram: { status: 'online', rateLimited: false },
+            security: { status: 'online', rateLimited: false },
+            intelligence: { status: 'online', rateLimited: false },
+            ml: { status: 'online', rateLimited: false }
+        };
+
+        // Base de dados simulada de grupos conhecidos
+        const KNOWN_GROUPS_DB = {
+            'test123': { members: 1250, type: 'grupo', verified: true, category: 'tecnologia' },
+            'news456': { members: 5670, type: 'canal', verified: true, category: 'notícias' },
+            'spam789': { members: 50, type: 'grupo', verified: false, category: 'spam', risk: 'alto' }
+        };
+
+        // Patterns de ML para detecção de spam
+        const ML_PATTERNS = {
+            spamHashes: ['abc123', 'xyz789', 'spam00'],
+            suspiciousLength: [16, 20, 24],
+            knownMalicious: ['malware', 'phishing', 'scam']
+        };
+
+        function checkAPIStatus() {
+            // Simula verificação de status das APIs
+            const statuses = ['online', 'offline', 'limited'];
+            let overallStatus = 'online';
+            let onlineCount = 0;
+
+            Object.keys(SIMULATED_APIS).forEach(api => {
+                const random = Math.random();
+                if (random > 0.9) {
+                    SIMULATED_APIS[api].status = 'offline';
+                } else if (random > 0.7) {
+                    SIMULATED_APIS[api].status = 'limited';
+                } else {
+                    SIMULATED_APIS[api].status = 'online';
+                    onlineCount++;
+                }
+            });
+
+            if (onlineCount === 0) overallStatus = 'offline';
+            else if (onlineCount < Object.keys(SIMULATED_APIS).length) overallStatus = 'limited';
+
+            updateAPIStatusDisplay(overallStatus);
+        }
+
+        function updateAPIStatusDisplay(status) {
+            const apiStatus = document.getElementById('apiStatus');
+            const statusDot = apiStatus.querySelector('.status-dot');
+            
+            statusDot.className = `status-dot status-${status}`;
+            apiStatus.innerHTML = `
+                <span class="status-dot status-${status}"></span>
+                ${status === 'online' ? 'Todas APIs Online' : 
+                  status === 'limited' ? 'APIs com Limitações' : 'APIs Offline'}
+            `;
+        }
+
+        async function analyzeLink() {
+            const url = document.getElementById('urlInput').value.trim();
+            const btn = document.getElementById('analyzeBtn');
+            const resultsContainer = document.getElementById('resultsContainer');
+            
+            if (!url) {
+                alert('Por favor, insira um link válido');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '🔍 Analisando...';
+            
+            resultsContainer.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Executando análise avançada...</p>
+                    <small>Conectando com APIs do Telegram, verificando bases de segurança e executando ML...</small>
+                </div>
+            `;
+
+            try {
+                // Simula análise em etapas
+                await performAdvancedAnalysis(url);
+            } catch (error) {
+                console.error('Erro na análise:', error);
+                resultsContainer.innerHTML = `
+                    <div class="danger-box">
+                        <div class="danger-title">❌ Erro na Análise</div>
+                        <p>Ocorreu um erro durante a análise. Verifique o link e tente novamente.</p>
+                    </div>
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '🔍 Analisar';
+            }
+        }
+
+        async function performAdvancedAnalysis(url) {
+            const options = getAnalysisOptions();
+            const analysis = {
+                originalUrl: url,
+                timestamp: new Date().toLocaleString('pt-BR'),
+                linkType: 'unknown',
+                status: 'unknown',
+                info: {},
+                security: {},
+                ml: {},
+                technical: {},
+                confidence: {}
+            };
+
+            // Etapa 1: Análise básica do link
+            await sleep(500);
+            performBasicAnalysis(analysis);
+
+            // Etapa 2: Verificação com API do Telegram (simulada)
+            if (options.deepAnalysis) {
+                await sleep(800);
+                await performTelegramAPIAnalysis(analysis);
+            }
+
+            // Etapa 3: Análise de segurança
+            if (options.securityCheck) {
+                await sleep(600);
+                performSecurityAnalysis(analysis);
+            }
+
+            // Etapa 4: Análise com Machine Learning
+            if (options.mlAnalysis) {
+                await sleep(700);
+                performMLAnalysis(analysis);
+            }
+
+            // Etapa 5: Contagem de membros e metadados
+            if (options.memberCount) {
+                await sleep(400);
+                await performMemberCountAnalysis(analysis);
+            }
+
+            // Etapa 6: Dados históricos
+            if (options.historicalData) {
+                await sleep(300);
+                performHistoricalAnalysis(analysis);
+            }
+
+            // Etapa 7: Referência cruzada
+            if (options.crossReference) {
+                await sleep(500);
+                performCrossReference(analysis);
+            }
+            
+            // Etapa 8: Análise de sentimento (Adição de funcionalidade não implementada no display principal)
+            if (options.deepAnalysis) { // Usamos deepAnalysis como gatilho para funções secundárias
+                await sleep(100);
+                performSentimentAnalysis(analysis);
+            }
+            
+            // Etapa 9: Web Scraping Simulado (Adição de funcionalidade não implementada no display principal)
+            if (options.deepAnalysis) {
+                await sleep(100);
+                performDeepWebScraping(analysis);
+            }
+
+            displayAdvancedResults(analysis);
+            addToHistory(url, analysis);
+        }
+
+        function getAnalysisOptions() {
+            return {
+                deepAnalysis: document.getElementById('deepAnalysis').checked,
+                securityCheck: document.getElementById('securityCheck').checked,
+                mlAnalysis: document.getElementById('mlAnalysis').checked,
+                memberCount: document.getElementById('memberCount').checked,
+                historicalData: document.getElementById('historicalData').checked,
+                crossReference: document.getElementById('crossReference').checked
+            };
+        }
+
+        function performBasicAnalysis(analysis) {
+            const url = analysis.originalUrl;
+
+            if (url.includes('t.me/+')) {
+                analysis.linkType = 'private_invite';
+                analysis.status = 'private';
+                analysis.info.hash = url.split('t.me/+')[1];
+                analysis.info.type = 'Link de Convite Privado';
+                analysis.info.description = 'Link para grupo ou canal privado';
+                
+            } else if (url.includes('t.me/joinchat/')) {
+                analysis.linkType = 'legacy_invite';
+                analysis.status = 'private';
+                analysis.info.hash = url.split('t.me/joinchat/')[1];
+                analysis.info.type = 'Link de Convite Legado';
+                
+            } else if (url.includes('t.me/') && !url.includes('+')) {
+                const username = url.split('t.me/')[1].split('/')[0].split('?')[0]; // Limpa para obter apenas o username
+                analysis.linkType = 'public_username';
+                analysis.status = 'public';
+                analysis.info.username = username;
+                analysis.info.type = 'Username Público';
+                
+            } else if (url.startsWith('@')) {
+                analysis.linkType = 'username_mention';
+                analysis.status = 'public';
+                analysis.info.username = url.substring(1);
+                analysis.info.type = 'Menção de Username';
+            } else {
+                analysis.linkType = 'invalid';
+                analysis.status = 'invalid';
+                analysis.info.type = 'Link Inválido/Desconhecido';
+            }
+        }
+
+        async function performTelegramAPIAnalysis(analysis) {
+            // Simula chamada para API do Telegram
+            if (SIMULATED_APIS.telegram.status === 'offline') {
+                analysis.technical.apiStatus = 'Telegram API indisponível';
+                return;
+            }
+
+            const hash = analysis.info.hash || analysis.info.username;
+            if (hash && KNOWN_GROUPS_DB[hash]) {
+                const groupData = KNOWN_GROUPS_DB[hash];
+                analysis.technical.memberCount = groupData.members;
+                analysis.technical.groupType = groupData.type;
+                analysis.technical.verified = groupData.verified;
+                analysis.technical.category = groupData.category;
+                analysis.confidence.memberCount = 95;
+            } else {
+                // Gera dados simulados mais realistas
+                analysis.technical.memberCount = generateRealisticMemberCount(analysis);
+                analysis.technical.groupType = Math.random() > 0.6 ? 'canal' : 'grupo';
+                analysis.technical.verified = Math.random() > 0.7;
+                analysis.confidence.memberCount = 75;
+            }
+
+            analysis.technical.apiStatus = 'Conectado com sucesso';
+            analysis.technical.lastActive = generateRecentDate();
+            analysis.technical.creationDate = generateOldDate();
+        }
+
+        function performSecurityAnalysis(analysis) {
+            analysis.security = {
+                riskLevel: 'Baixo',
+                riskScore: 0,
+                indicators: [],
+                threats: [],
+                reputation: 'Limpa'
+            };
+
+            const hash = analysis.info.hash || analysis.info.username;
+            
+            // Verifica padrões suspeitos
+            if (hash && KNOWN_GROUPS_DB[hash] && KNOWN_GROUPS_DB[hash].risk === 'alto') {
+                analysis.security.riskLevel = 'Alto';
+                analysis.security.riskScore += 60;
+                analysis.security.threats.push('Identificado como spam/scam em base de dados');
+                analysis.security.reputation = 'Perigosa';
+            } else if (hash && ML_PATTERNS.spamHashes.includes(hash.substring(0, 6))) {
+                analysis.security.riskLevel = 'Alto';
+                analysis.security.riskScore += 40;
+                analysis.security.indicators.push('Hash encontrado em base de spam');
+            }
+
+            // Verifica comprimento suspeito
+            if (hash && ML_PATTERNS.suspiciousLength.includes(hash.length)) {
+                analysis.security.riskScore += 20;
+                analysis.security.indicators.push('Padrão de comprimento suspeito');
+            }
+
+            // Análise de reputação
+            if (analysis.info.username && analysis.info.username.includes('bot')) {
+                analysis.security.indicators.push('Possível bot detectado');
+                analysis.security.riskScore += 10;
+            }
+
+            // Simula verificação em bases de dados de segurança
+            if (Math.random() > 0.85) {
+                analysis.security.riskLevel = 'Alto';
+                analysis.security.riskScore += 50;
+                analysis.security.threats.push('Reportado por múltiplos usuários');
+                analysis.security.reputation = 'Questionável';
+            } else if (Math.random() > 0.7 && analysis.security.riskScore < 50) {
+                analysis.security.riskLevel = 'Médio';
+                analysis.security.riskScore += 25;
+                analysis.security.indicators.push('Atividade suspeita recente');
+            }
+
+            // Determina nível baseado no score
+            if (analysis.security.riskScore >= 50) {
+                analysis.security.riskLevel = 'Alto';
+            } else if (analysis.security.riskScore >= 25 && analysis.security.riskLevel !== 'Alto') {
+                analysis.security.riskLevel = 'Médio';
+            } else if (analysis.security.riskScore < 25) {
+                analysis.security.riskLevel = 'Baixo';
+            }
+
+            analysis.confidence.security = 85;
+        }
+
+        function performMLAnalysis(analysis) {
+            analysis.ml = {
+                predictions: [],
+                patterns: [],
+                anomalies: [],
+                classification: 'Legítimo',
+                confidence: 0
+            };
+
+            const hash = analysis.info.hash || analysis.info.username || '';
+            let confidenceScore = 0;
+            
+            // Análise de padrões com ML simulado
+            if (hash.length > 0) {
+                // Padrão de caracteres
+                const specialChars = (hash.match(/[^a-zA-Z0-9]/g) || []).length;
+                const numbers = (hash.match(/[0-9]/g) || []).length;
+                const letters = (hash.match(/[a-zA-Z]/g) || []).length;
+
+                if (specialChars > hash.length * 0.3) {
+                    analysis.ml.patterns.push('Alto uso de caracteres especiais');
+                    confidenceScore += 0.2;
+                }
+
+                if (numbers > letters) {
+                    analysis.ml.patterns.push('Predominância numérica suspeita');
+                    confidenceScore += 0.15;
+                }
+
+                // Detecção de anomalias
+                if (hash.length < 5 || hash.length > 50) {
+                    analysis.ml.anomalies.push('Comprimento anômalo do identificador');
+                }
+
+                // Classificação final
+                const randomFactor = Math.random();
+                if (confidenceScore > 0.3 || randomFactor > 0.9) {
+                    analysis.ml.classification = 'Suspeito';
+                    analysis.ml.predictions.push('Possível conteúdo malicioso');
+                    confidenceScore += 0.2;
+                } else if (confidenceScore > 0.1 || randomFactor > 0.7) {
+                    analysis.ml.classification = 'Questionável';
+                    analysis.ml.predictions.push('Requer monitoramento');
+                }
+            }
+
+            analysis.ml.confidence = Math.min(confidenceScore * 100 + (Math.random() * 20), 95);
+            analysis.confidence.ml = Math.floor(analysis.ml.confidence);
+        }
+
+        async function performMemberCountAnalysis(analysis) {
+            if (analysis.technical.memberCount) return;
+
+            // Simula diferentes métodos de contagem
+            const methods = ['scraping', 'api', 'estimation'];
+            const method = methods[Math.floor(Math.random() * methods.length)];
+            
+            analysis.technical.memberCount = generateRealisticMemberCount(analysis);
+            analysis.technical.countingMethod = method;
+            analysis.technical.memberGrowth = Math.floor(Math.random() * 100) - 50; // -50 a +50 por dia
+            analysis.technical.activeMembers = Math.floor(analysis.technical.memberCount * (0.1 + Math.random() * 0.3));
+        }
+
+        function performHistoricalAnalysis(analysis) {
+            analysis.historical = {
+                firstSeen: generateOldDate(),
+                lastAnalyzed: generateRecentDate(),
+                analysisCount: Math.floor(Math.random() * 50) + 1,
+                reportCount: Math.floor(Math.random() * 10),
+                trend: Math.random() > 0.5 ? 'crescendo' : 'estável'
+            };
+        }
+
+        function performCrossReference(analysis) {
+            analysis.crossRef = {
+                relatedGroups: [],
+                sharedMembers: Math.floor(Math.random() * 500),
+                networkScore: Math.random() * 100,
+                connections: []
+            };
+
+            // Simula grupos relacionados
+            const relatedCount = Math.floor(Math.random() * 3) + 1;
+            for (let i = 0; i < relatedCount; i++) {
+                analysis.crossRef.relatedGroups.push({
+                    name: `Grupo ${String.fromCharCode(65 + i)}`,
+                    similarity: Math.floor(Math.random() * 100),
+                    type: Math.random() > 0.5 ? 'canal' : 'grupo'
+                });
+            }
+        }
+        
+        function performDeepWebScraping(analysis) {
+            // Simula web scraping para informações públicas
+            if (analysis.status === 'public' && analysis.info.username) {
+                analysis.technical.description = analysis.technical.description || generateDescription();
+                analysis.technical.hasProfilePicture = Math.random() > 0.5;
+                analysis.technical.lastMessage = analysis.technical.lastMessage || generateRecentDate();
+                analysis.technical.language = detectLanguage();
+                analysis.technical.timeZone = generateTimeZone();
+            }
+        }
+        
+        function performSentimentAnalysis(analysis) {
+            analysis.sentiment = {
+                overallSentiment: Math.random() > 0.7 ? 'Positivo' : Math.random() > 0.4 ? 'Neutro' : 'Negativo',
+                confidenceScore: Math.floor(Math.random() * 40) + 60,
+                toxicityLevel: Math.floor(Math.random() * 100),
+                topics: generateTopics()
+            };
+            analysis.confidence.sentiment = analysis.sentiment.confidenceScore;
+        }
+
+        function displayAdvancedResults(analysis) {
+            const resultsContainer = document.getElementById('resultsContainer');
+            
+            const statusClass = `status-${analysis.status}`;
+            const statusText = {
+                'private': 'PRIVADO',
+                'public': 'PÚBLICO',
+                'invalid': 'INVÁLIDO',
+                'unknown': 'DESCONHECIDO'
+            }[analysis.status];
+
+            const riskScore = analysis.security.riskScore || 0;
+            const riskPosition = Math.min(riskScore, 100);
+            
+            const toxicityLevel = analysis.sentiment?.toxicityLevel || 0;
+            const toxicityFillWidth = Math.min(toxicityLevel, 100);
+
+            resultsContainer.innerHTML = `
+                <div class="result-card">
+                    <div class="result-header">
+                        <h3>📊 Análise Completa</h3>
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                    </div>
+                    
+                    <div class="info-tabs" id="infoTabs">
+                        <div class="info-tab active" data-tab="basic" onclick="switchTab(this, 'basic')">📋 Básico</div>
+                        <div class="info-tab" data-tab="security" onclick="switchTab(this, 'security')">🔒 Segurança</div>
+                        <div class="info-tab" data-tab="technical" onclick="switchTab(this, 'technical')">⚙️ Técnico</div>
+                        <div class="info-tab" data-tab="ml" onclick="switchTab(this, 'ml')">🤖 IA</div>
+                        <div class="info-tab" data-tab="advanced" onclick="switchTab(this, 'advanced')">🔬 Avançado</div>
+                        ${analysis.sentiment ? `<div class="info-tab" data-tab="sentiment" onclick="switchTab(this, 'sentiment')">💬 Sentimento</div>` : ''}
+                    </div>
+
+                    <div class="tab-content active" id="basic">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">Link Original</div>
+                                <div class="info-value">${analysis.originalUrl}</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <div class="info-label">Tipo de Link</div>
+                                <div class="info-value">${analysis.info.type || 'N/A'}</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <div class="info-label">Status</div>
+                                <div class="info-value">${statusText}</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <div class="info-label">Timestamp da Análise</div>
+                                <div class="info-value">${analysis.timestamp}</div>
+                            </div>
+
+                            ${analysis.technical.memberCount ? `
+                            <div class="info-item">
+                                <div class="info-label">👥 Membros</div>
+                                <div class="info-value">${analysis.technical.memberCount.toLocaleString('pt-BR')}</div>
+                            </div>
+                            ` : ''}
+
+                            ${analysis.technical.groupType ? `
+                            <div class="info-item">
+                                <div class="info-label">Tipo</div>
+                                <div class="info-value">${analysis.technical.groupType}</div>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="security">
+                        <div class="risk-meter">
+                            <span>Baixo</span>
+                            <div class="risk-meter-bar">
+                                <div class="risk-indicator" style="left: ${riskPosition}%"></div>
+                            </div>
+                            <span>Alto</span>
+                        </div>
+                        
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">🛡️ Nível de Risco</div>
+                                <div class="info-value">${analysis.security.riskLevel}</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <div class="info-label">📊 Score de Risco</div>
+                                <div class="info-value">${riskScore}/100</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <div class="info-label">🏆 Reputação</div>
+                                <div class="info-value">${analysis.security.reputation || 'Desconhecida'}</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <div class="info-label">🎯 Confiança</div>
+                                <div class="info-value">${analysis.confidence.security || 0}%</div>
+                            </div>
+                        </div>
+
+                        ${analysis.security.indicators && analysis.security.indicators.length > 0 ? `
+                        <div class="warning-box">
+                            <div class="warning-title">⚠️ Indicadores de Segurança</div>
+                            <ul>
+                                ${analysis.security.indicators.map(indicator => `<li>${indicator}</li>`).join('')}
+                            </ul>
+                        </div>
+                        ` : ''}
+
+                        ${analysis.security.threats && analysis.security.threats.length > 0 ? `
+                        <div class="danger-box">
+                            <div class="danger-title">🚨 Ameaças Detectadas</div>
+                            <ul>
+                                ${analysis.security.threats.map(threat => `<li>${threat}</li>`).join('')}
+                            </ul>
+                        </div>
+                        ` : ''}
+
+                        ${analysis.security.riskLevel === 'Baixo' && analysis.security.indicators.length === 0 && analysis.security.threats.length === 0 ? `
+                        <div class="success-box">
+                            <div class="success-title">✅ Link Seguro</div>
+                            <p>Nenhuma ameaça detectada nas bases de dados de segurança.</p>
+                        </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="tab-content" id="technical">
+                        <div class="info-grid">
+                            ${analysis.technical.apiStatus ? `
+                            <div class="info-item">
+                                <div class="info-label">🔌 Status da API</div>
+                                <div class="info-value">${analysis.technical.apiStatus}</div>
+                            </div>
+                            ` : ''}
+
+                            ${analysis.technical.memberCount ? `
+                            <div class="info-item">
+                                <div class="info-label">👥 Contagem de Membros</div>
+                                <div class="info-value">${analysis.technical.memberCount.toLocaleString('pt-BR')}</div>
+                            </div>
+                            ` : ''}
+
+                            ${analysis.technical.activeMembers ? `
+                            <div class="info-item">
+                                <div class="info-label">🟢 Membros Ativos</div>
+                                <div class="info-value">${analysis.technical.activeMembers.toLocaleString('pt-BR')}</div>
+                            </div>
+                            ` : ''}
+
+                            ${analysis.technical.memberGrowth !== undefined ? `
+                            <div class="info-item">
+                                <div class="info-label">📈 Crescimento Diário</div>
+                                <div class="info-value">${analysis.technical.memberGrowth > 0 ? '+' : ''}${analysis.technical.memberGrowth}</div>
+                            </div>
+                            ` : ''}
+
+                            ${analysis.technical.verified !== undefined ? `
+                            <div class="info-item">
+                                <div class="info-label">✅ Verificado</div>
+                                <div class="info-value">${analysis.technical.verified ? 'Sim' : 'Não'}</div>
+                            </div>
+                            ` : ''}
+
+                            ${analysis.technical.category ? `
+                            <div class="info-item">
+                                <div class="info-label">📂 Categoria</div>
+                                <div class="info-value">${analysis.technical.category}</div>
+                            </div>
+                            ` : ''}
+
+                            ${analysis.technical.creationDate ? `
+                            <div class="info-item">
+                                <div class="info-label">📅 Data de Criação</div>
+                                <div class="info-value">${analysis.technical.creationDate}</div>
+                            </div>
+                            ` : ''}
+
+                            ${analysis.technical.lastActive ? `
+                            <div class="info-item">
+                                <div class="info-label">🕒 Última Atividade</div>
+                                <div class="info-value">${analysis.technical.lastActive}</div>
+                            </div>
+                            ` : ''}
+                            
+                            ${analysis.technical.language ? `
+                            <div class="info-item">
+                                <div class="info-label">🌐 Idioma (Scraping)</div>
+                                <div class="info-value">${analysis.technical.language}</div>
+                            </div>
+                            ` : ''}
+                            
+                            ${analysis.technical.timeZone ? `
+                            <div class="info-item">
+                                <div class="info-label">⏰ Fuso Horário</div>
+                                <div class="info-value">${analysis.technical.timeZone}</div>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="ml">
+                        <div class="ml-insights">
+                            <h4>🤖 Análise com Inteligência Artificial</h4>
+                            
+                            <div class="ml-insight-item">
+                                <span>🎯 Classificação:</span>
+                                <span>${analysis.ml.classification || 'Legítimo'}</span>
+                                <span class="confidence-score">${analysis.confidence.ml || 0}% confiança</span>
+                            </div>
+
+                            ${analysis.ml.predictions && analysis.ml.predictions.length > 0 ? `
+                            <div class="ml-insight-item">
+                                <span>🔮 Predições:</span>
+                                <div style="margin-top: 10px;">
+                                    ${analysis.ml.predictions.map(pred => `
+                                        <div style="margin: 5px 0; padding: 5px 10px; background: rgba(255,255,255,0.1); border-radius: 5px;">
+                                            ${pred}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            ` : ''}
+
+                            ${analysis.ml.patterns && analysis.ml.patterns.length > 0 ? `
+                            <div class="ml-insight-item">
+                                <span>🧩 Padrões Detectados:</span>
+                                <div style="margin-top: 10px;">
+                                    ${analysis.ml.patterns.map(pattern => `
+                                        <div style="margin: 5px 0; padding: 5px 10px; background: rgba(255,255,255,0.1); border-radius: 5px;">
+                                            ${pattern}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            ` : ''}
+
+                            ${analysis.ml.anomalies && analysis.ml.anomalies.length > 0 ? `
+                            <div class="ml-insight-item">
+                                <span>⚠️ Anomalias:</span>
+                                <div style="margin-top: 10px;">
+                                    ${analysis.ml.anomalies.map(anomaly => `
+                                        <div style="margin: 5px 0; padding: 5px 10px; background: rgba(255,204,102,0.2); border-radius: 5px; color: #333">
+                                            ${anomaly}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                    
+                    ${analysis.sentiment ? `
+                    <div class="tab-content" id="sentiment">
+                        <div class="chart-container">
+                            <h4>💬 Análise de Sentimento (Conteúdo Simulado)</h4>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <div class="info-label">Sentimento Geral</div>
+                                    <div class="info-value">${analysis.sentiment.overallSentiment}</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Nível de Confiança</div>
+                                    <div class="info-value">${analysis.sentiment.confidenceScore}%</div>
+                                </div>
+                                <div class="info-item" style="grid-column: 1 / -1;">
+                                    <div class="info-label">Nível de Toxicidade</div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: ${toxicityFillWidth}%; background: ${toxicityLevel > 70 ? '#ff6b6b' : toxicityLevel > 30 ? '#ffd43b' : '#51cf66'};"></div>
+                                    </div>
+                                </div>
+                                <div class="info-item" style="grid-column: 1 / -1;">
+                                    <div class="info-label">Tópicos Principais</div>
+                                    <div class="info-value">
+                                        ${analysis.sentiment.topics.map(topic => `<span class="status-badge" style="background: #e9ecef; color: #333; margin-right: 5px;">${topic}</span>`).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    ` : ''}
+
+                    <div class="tab-content" id="advanced">
+                        <div class="info-grid">
+                            ${analysis.historical ? `
+                            <div class="info-item">
+                                <div class="info-label">🕐 Primeira Detecção</div>
+                                <div class="info-value">${analysis.historical.firstSeen}</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <div class="info-label">🔄 Análises Realizadas</div>
+                                <div class="info-value">${analysis.historical.analysisCount}</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <div class="info-label">📊 Tendência</div>
+                                <div class="info-value">${analysis.historical.trend}</div>
+                            </div>
+                            ` : ''}
+
+                            ${analysis.crossRef ? `
+                            <div class="info-item">
+                                <div class="info-label">🔗 Score de Rede</div>
+                                <div class="info-value">${Math.floor(analysis.crossRef.networkScore)}/100</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <div class="info-label">👥 Membros Compartilhados</div>
+                                <div class="info-value">${analysis.crossRef.sharedMembers.toLocaleString('pt-BR')}</div>
+                            </div>
+                            ` : ''}
+                        </div>
+
+                        ${analysis.crossRef && analysis.crossRef.relatedGroups && analysis.crossRef.relatedGroups.length > 0 ? `
+                        <div class="chart-container">
+                            <h4>🔗 Grupos Relacionados</h4>
+                            ${analysis.crossRef.relatedGroups.map(group => `
+                                <div class="ml-insight-item" style="background: #f8f9fa; color: #333; margin: 10px 0; justify-content: space-between;">
+                                    <span>${group.name}</span>
+                                    <span>Similaridade: ${group.similarity}%</span>
+                                    <span class="confidence-score" style="background: #0088cc; color: white;">${group.type}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function switchTab(element, tabName) {
+            // Remove active class from all tabs and contents
+            document.querySelectorAll('#infoTabs .info-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class to selected tab and content
+            element.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function generateRealisticMemberCount(analysis) {
+            const base = Math.random() * 10000;
+            
+            if (analysis.status === 'private') {
+                return Math.floor(base * 0.1) + 10; // Grupos privados tendem a ser menores
+            } else {
+                return Math.floor(base) + 50; // Públicos podem ser maiores
+            }
+        }
+
+        function generateRecentDate() {
+            const now = new Date();
+            const daysAgo = Math.floor(Math.random() * 7);
+            const date = new Date(now.getTime() - daysAgo * 24 * 60 * 60 * 1000);
+            return date.toLocaleDateString('pt-BR');
+        }
+
+        function generateOldDate() {
+            const now = new Date();
+            const daysAgo = Math.floor(Math.random() * 365) + 30;
+            const date = new Date(now.getTime() - daysAgo * 24 * 60 * 60 * 1000);
+            return date.toLocaleDateString('pt-BR');
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function addToHistory(url, analysis) {
+            const historyItem = {
+                url,
+                analysis,
+                id: Date.now(),
+                riskLevel: analysis.security.riskLevel,
+                memberCount: analysis.technical.memberCount,
+                type: analysis.info.type
+            };
+
+            analysisHistory.unshift(historyItem);
+            if (analysisHistory.length > 50) {
+                analysisHistory = analysisHistory.slice(0, 50);
+            }
+            
+            // Salva no localStorage
+            localStorage.setItem('telegramAnalysisHistory', JSON.stringify(analysisHistory));
+            updateHistoryDisplay();
+            autoBackup(); // Chamada de backup
+        }
+
+        function updateHistoryDisplay() {
+            const historyContainer = document.getElementById('historyContainer');
+            
+            if (analysisHistory.length === 0) {
+                historyContainer.innerHTML = '<p>Nenhuma análise no histórico</p>';
+                return;
+            }
+            
+            historyContainer.innerHTML = analysisHistory.map(item => `
+                <div class="history-item">
+                    <div class="history-url">
+                        <strong>${item.url}</strong>
+                        <div class="history-meta">
+                            ${item.analysis.timestamp} - ${item.type} - Risco: <span style="color: ${item.riskLevel === 'Alto' ? '#dc3545' : item.riskLevel === 'Médio' ? '#ffc107' : '#28a745'}; font-weight: bold;">${item.riskLevel}</span>
+                            ${item.memberCount ? ` - ${item.memberCount.toLocaleString('pt-BR')} membros` : ''}
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-info" onclick="viewAnalysis(${item.id})">👁️ Ver</button>
+                        <button class="btn btn-secondary" onclick="reanalyze('${item.url}')">🔄 Reanalisar</button>
+                        <button class="btn btn-danger" onclick="removeFromHistory(${item.id})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function viewAnalysis(id) {
+            const item = analysisHistory.find(h => h.id === id);
+            if (item) {
+                displayAdvancedResults(item.analysis);
+                document.getElementById('urlInput').value = item.url;
+                
+                // Scroll to results
+                document.getElementById('resultsContainer').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function reanalyze(url) {
+            document.getElementById('urlInput').value = url;
+            analyzeLink();
+        }
+
+        function removeFromHistory(id) {
+            if (confirm('Remover esta análise do histórico?')) {
+                analysisHistory = analysisHistory.filter(h => h.id !== id);
+                localStorage.setItem('telegramAnalysisHistory', JSON.stringify(analysisHistory));
+                updateHistoryDisplay();
+            }
+        }
+
+        function clearHistory() {
+            if (confirm('Tem certeza que deseja limpar todo o histórico? Esta ação não pode ser desfeita.')) {
+                analysisHistory = [];
+                localStorage.removeItem('telegramAnalysisHistory');
+                updateHistoryDisplay();
+            }
+        }
+
+        function exportHistory() {
+            if (analysisHistory.length === 0) {
+                alert('Nenhum dado para exportar');
+                return;
+            }
+
+            const exportData = {
+                exportDate: new Date().toISOString(),
+                totalAnalyses: analysisHistory.length,
+                analyses: analysisHistory.map(item => ({
+                    url: item.url,
+                    timestamp: item.analysis.timestamp,
+                    type: item.type,
+                    riskLevel: item.riskLevel,
+                    memberCount: item.memberCount,
+                    securityScore: item.analysis.security.riskScore,
+                    classification: item.analysis.ml.classification
+                }))
+            };
+
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `telegram_analysis_export_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+        }
+
+        function generateReport() {
+            if (analysisHistory.length === 0) {
+                alert('Nenhum dado para gerar relatório');
+                return;
+            }
+
+            const stats = {
+                total: analysisHistory.length,
+                highRisk: analysisHistory.filter(h => h.riskLevel === 'Alto').length,
+                mediumRisk: analysisHistory.filter(h => h.riskLevel === 'Médio').length,
+                lowRisk: analysisHistory.filter(h => h.riskLevel === 'Baixo').length,
+                totalMembers: analysisHistory.reduce((sum, h) => sum + (h.memberCount || 0), 0),
+                avgMembers: 0
+            };
+
+            stats.avgMembers = Math.floor(stats.totalMembers / analysisHistory.filter(h => h.memberCount).length || 0);
+
+            const reportHtml = `
+                <div class="result-card">
+                    <h3>📊 Relatório de Análises</h3>
+                    <p>Gerado em: ${new Date().toLocaleString('pt-BR')}</p>
+                    <hr style="margin: 15px 0;">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Total de Análises</div>
+                            <div class="info-value">${stats.total}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label" style="color: #dc3545;">Links de Alto Risco</div>
+                            <div class="info-value"><strong>${stats.highRisk}</strong> (${stats.total > 0 ? Math.floor(stats.highRisk/stats.total*100) : 0}%)</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label" style="color: #ffc107;">Links de Médio Risco</div>
+                            <div class="info-value"><strong>${stats.mediumRisk}</strong> (${stats.total > 0 ? Math.floor(stats.mediumRisk/stats.total*100) : 0}%)</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label" style="color: #28a745;">Links de Baixo Risco</div>
+                            <div class="info-value"><strong>${stats.lowRisk}</strong> (${stats.total > 0 ? Math.floor(stats.lowRisk/stats.total*100) : 0}%)</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Total de Membros Analisados</div>
+                            <div class="info-value">${stats.totalMembers.toLocaleString('pt-BR')}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Média de Membros</div>
+                            <div class="info-value">${stats.avgMembers.toLocaleString('pt-BR')}</div>
+                        </div>
+                    </div>
+                    <div class="success-box" style="margin-top: 20px;">
+                        <div class="success-title">💡 Insights</div>
+                        <p>O foco de risco atual é ${stats.highRisk > stats.mediumRisk ? 'alto' : stats.mediumRisk > stats.lowRisk ? 'médio' : 'baixo'}, indicando a necessidade de ${stats.highRisk > stats.mediumRisk ? 'revisão imediata de links suspeitos' : 'monitoramento contínuo da atividade.'}</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('resultsContainer').innerHTML = reportHtml;
+            document.getElementById('resultsContainer').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Funções auxiliares para dados simulados de scraping/IA
+        function generateDescription() {
+            const descriptions = [
+                'Canal oficial de notícias',
+                'Grupo de discussão sobre tecnologia',
+                'Canal de entretenimento',
+                'Grupo educativo',
+                'Canal de negócios',
+                'Comunidade de desenvolvedores'
+            ];
+            return descriptions[Math.floor(Math.random() * descriptions.length)];
+        }
+
+        function detectLanguage() {
+            const languages = ['Português', 'Inglês', 'Espanhol', 'Russo', 'Árabe'];
+            return languages[Math.floor(Math.random() * languages.length)];
+        }
+
+        function generateTimeZone() {
+            const timezones = ['UTC-3 (Brasil)', 'UTC+0 (Londres)', 'UTC+3 (Moscou)', 'UTC-5 (Nova York)'];
+            return timezones[Math.floor(Math.random() * timezones.length)];
+        }
+        
+        function generateTopics() {
+            const allTopics = ['tecnologia', 'política', 'entretenimento', 'educação', 'negócios', 'saúde', 'esportes'];
+            const numTopics = Math.floor(Math.random() * 3) + 1;
+            return allTopics.sort(() => 0.5 - Math.random()).slice(0, numTopics);
+        }
+
+        // Sistema de alertas em tempo real
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.style.cssText = `
+                position: fixed;
+                top: 70px;
+                right: 20px;
+                background: ${type === 'warning' ? '#fff3cd' : '#d4edda'};
+                border: 1px solid ${type === 'warning' ? '#ffeaa7' : '#c3e6cb'};
+                color: ${type === 'warning' ? '#856404' : '#155724'};
+                padding: 15px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 1001;
+                max-width: 300px;
+                animation: slideIn 0.3s ease-out;
+            `;
+            
+            alertDiv.innerHTML = `
+                <strong>${message}</strong>
+                <button onclick="this.parentElement.remove()" style="float: right; background: none; border: none; font-size: 18px; cursor: pointer;">&times;</button>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            // Remove automaticamente após 5 segundos
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+        
+        // Sistema de backup automático
+        function autoBackup() {
+            const backupData = {
+                history: analysisHistory,
+                timestamp: Date.now(),
+                version: '2.0'
+            };
+            
+            localStorage.setItem('telegramAnalysisBackup', JSON.stringify(backupData));
+        }
+
+        function restoreBackup() {
+            const backup = localStorage.getItem('telegramAnalysisBackup');
+            if (backup) {
+                try {
+                    const data = JSON.parse(backup);
+                    if (confirm(`Restaurar backup de ${new Date(data.timestamp).toLocaleString('pt-BR')}? Isso substituirá o histórico atual.`)) {
+                        analysisHistory = data.history || [];
+                        updateHistoryDisplay();
+                        showAlert('✅ Backup restaurado com sucesso!', 'success');
+                        return true;
+                    }
+                } catch (e) {
+                    console.error('Erro ao restaurar backup:', e);
+                    showAlert('❌ Falha ao restaurar o backup.', 'danger');
+                }
+            }
+            return false;
+        }
+
+        // ------------------------------------
+        // INICIALIZAÇÃO DA APLICAÇÃO
+        // ------------------------------------
+        
+        function initApp() {
+            // 1. Carrega e exibe o histórico
+            updateHistoryDisplay();
+            
+            // 2. Verifica o status da API na inicialização e configura o intervalo de verificação
+            checkAPIStatus();
+            apiStatusCheck = setInterval(checkAPIStatus, 15000); // Verifica a cada 15 segundos
+            
+            // 3. Configura alertas em tempo real (simulados)
+            setupRealTimeAlerts();
+            
+            // 4. (Opcional) Tenta restaurar backup se o histórico estiver vazio
+            if (analysisHistory.length === 0) {
+                // Se o histórico estiver vazio, pode-se perguntar se quer restaurar um backup
+                // (Para evitar pop-ups indesejados no load, deixamos como opcional ou automático)
+                // restoreBackup(); 
+            }
+            
+            console.log('Telegram Link Analyzer Pro inicializado com sucesso.');
+        }
+
+        // Permite análise pressionando Enter
+        document.getElementById('urlInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                analyzeLink();
+            }
+        });
+        
+        // Inicializa o aplicativo quando o DOM estiver pronto
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
